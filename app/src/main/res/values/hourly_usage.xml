@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+<string name="hourly_title">Hourly usage</string>
+<string name="hourly_refresh">Refresh</string>
+<string name="hourly_legend">Blue: mobile data · Green: Wi-Fi</string>
+<string name="hourly_note">Estimated system statistics. Recent usage may be delayed or grouped into larger time intervals. Includes all apps.</string>
+<string name="hourly_loading">Loading usage…</string>
+<string name="hourly_error">Usage unavailable. Check usage access and refresh.</string>
+<string name="hourly_total">Total: %1$s · Select an hour for details.</string>
+<string name="hourly_detail">%1$s – %2$s\nMobile: %3$s · Wi-Fi: %4$s\nDownload: %5$s · Upload: %6$s</string>
+<string name="hourly_future">Not yet available</string>
+</resources>
