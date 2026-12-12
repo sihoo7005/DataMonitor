@@ -25,13 +25,14 @@ public class HourlyUsageView extends LinearLayout {
     private final android.widget.FrameLayout axis;
     private static final int PLOT_HEIGHT = 224;
     private final LinearLayout chart;
+    private final LinearLayout hourLabels;
     private final TextView detail;
     private volatile int generation;
 
     public HourlyUsageView(Context c, AttributeSet attrs) {
         super(c, attrs);
         setOrientation(VERTICAL);
-        setPadding(dp(16), dp(16), dp(16), dp(16));
+        setPadding(dp(10), dp(16), dp(10), dp(16));
         title = new TextView(c);
         title.setTextAppearance(androidx.appcompat.R.style.TextAppearance_AppCompat_Title);
         addView(title);
@@ -42,12 +43,9 @@ public class HourlyUsageView extends LinearLayout {
         addView(legend);
         LinearLayout graph = new LinearLayout(c);
         axis = new android.widget.FrameLayout(c);
-        graph.addView(axis, new LayoutParams(dp(60), dp(PLOT_HEIGHT + 34)));
-        android.widget.HorizontalScrollView scroll = new android.widget.HorizontalScrollView(c);
-        scroll.setFillViewport(true);
-        graph.addView(scroll, new LayoutParams(0, dp(PLOT_HEIGHT + 34), 1));
+        graph.addView(axis, new LayoutParams(dp(44), dp(PLOT_HEIGHT + 34)));
         android.widget.FrameLayout plot = new android.widget.FrameLayout(c);
-        scroll.addView(plot, new android.widget.FrameLayout.LayoutParams(-2, -1));
+        graph.addView(plot, new LayoutParams(0, dp(PLOT_HEIGHT + 34), 1));
         View grid = new View(c) {
             private final android.graphics.Paint paint = new android.graphics.Paint();
             @Override protected void onDraw(android.graphics.Canvas canvas) {
@@ -66,7 +64,13 @@ public class HourlyUsageView extends LinearLayout {
         chart = new LinearLayout(c);
         chart.setGravity(Gravity.BOTTOM);
         chart.setPadding(0, dp(10), 0, 0);
-        plot.addView(chart, new android.widget.FrameLayout.LayoutParams(-2, -1));
+        chart.setBaselineAligned(false);
+        android.widget.FrameLayout.LayoutParams chartParams =
+                new android.widget.FrameLayout.LayoutParams(-1, dp(PLOT_HEIGHT + 10), Gravity.TOP);
+        plot.addView(chart, chartParams);
+        hourLabels = new LinearLayout(c);
+        hourLabels.setBaselineAligned(false);
+        plot.addView(hourLabels, new android.widget.FrameLayout.LayoutParams(-1, dp(24), Gravity.BOTTOM));
         addView(graph);
         detail = new TextView(c);
         addView(detail);
@@ -113,6 +117,7 @@ public class HourlyUsageView extends LinearLayout {
         axis.removeAllViews();
         detail.setText(R.string.hourly_loading);
         chart.removeAllViews();
+        hourLabels.removeAllViews();
         Calendar start = (Calendar) day.clone();
         start.set(Calendar.HOUR_OF_DAY, 0);
         start.set(Calendar.MINUTE, 0);
@@ -160,35 +165,47 @@ public class HourlyUsageView extends LinearLayout {
         while (max / 4.0 > step) step *= 2;
         long ceiling = step * 4;
         chart.removeAllViews();
+        hourLabels.removeAllViews();
         axis.removeAllViews();
+        int axisWidth = 0;
         for (int i = 0; i <= 4; i++) {
             TextView tick = new TextView(getContext());
             tick.setText(size(ceiling - step * i));
             tick.setTextSize(10);
             tick.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
-            tick.setPadding(0, 0, dp(5), 0);
+            tick.setPadding(0, 0, dp(3), 0);
+            axisWidth = Math.max(axisWidth, (int)Math.ceil(tick.getPaint().measureText(
+                    tick.getText().toString())) + dp(4));
             android.widget.FrameLayout.LayoutParams position =
                     new android.widget.FrameLayout.LayoutParams(-1, dp(20));
             position.topMargin = dp(PLOT_HEIGHT * i / 4);
             axis.addView(tick, position);
         }
+        android.view.ViewGroup.LayoutParams axisParams = axis.getLayoutParams();
+        axisParams.width = axisWidth;
+        axis.setLayoutParams(axisParams);
         detail.setText(getResources().getString(R.string.hourly_total, size(sum)));
+        for (int i = 0; i < hours.size(); i += 2) {
+            TextView label = new TextView(getContext());
+            label.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            label.setTextSize(9);
+            label.setSingleLine();
+            label.setIncludeFontPadding(false);
+            label.setText(new SimpleDateFormat("HH", Locale.getDefault()).format(new Date(hours.get(i).start)));
+            hourLabels.addView(label, new LayoutParams(0, -1, Math.min(2, hours.size() - i)));
+        }
         for (Hour h : hours) {
             LinearLayout column = new LinearLayout(getContext());
             column.setOrientation(VERTICAL);
             column.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            chart.addView(column, new LayoutParams(dp(30), -1));
+            chart.addView(column, new LayoutParams(0, -1, 1));
             LinearLayout bars = new LinearLayout(getContext());
             bars.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+            bars.setBaselineAligned(false);
+            bars.setPadding(dp(1), 0, dp(1), 0);
             column.addView(bars, new LayoutParams(-1, dp(PLOT_HEIGHT)));
             addBar(bars, h.mobile(), ceiling, 0xff0dc5ff, 0xff3e51ff);
             addBar(bars, h.wifi(), ceiling, 0xff66daff, 0xff00ff38);
-            TextView label = new TextView(getContext());
-            label.setGravity(Gravity.CENTER);
-            label.setTextSize(10);
-            label.setSingleLine();
-            label.setText(new SimpleDateFormat("HH", Locale.getDefault()).format(new Date(h.start)));
-            column.addView(label, new LayoutParams(-1, dp(24)));
             if (h.available) {
                 String summary = getResources().getString(R.string.hourly_detail,
                         time(h.start), time(h.end), size(h.mobile()), size(h.wifi()),
@@ -206,11 +223,11 @@ public class HourlyUsageView extends LinearLayout {
         View bar = new View(getContext());
         android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable(
                 android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
-        fill.setCornerRadius(dp(4));
+        fill.setCornerRadius(dp(2));
         bar.setBackground(fill);
         int height = bytes == 0 ? 0 : Math.max(dp(2), (int)Math.round(dp(PLOT_HEIGHT) * ((double)bytes / ceiling)));
-        LayoutParams params = new LayoutParams(dp(7), height);
-        params.setMargins(dp(1), 0, dp(1), 0);
+        LayoutParams params = new LayoutParams(0, height, 1);
+        if (parent.getChildCount() == 0) params.setMarginEnd(dp(1));
         parent.addView(bar, params);
     }
 }
