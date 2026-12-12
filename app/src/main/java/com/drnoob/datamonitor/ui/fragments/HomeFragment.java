@@ -699,142 +699,36 @@ public class HomeFragment extends Fragment implements View.OnLongClickListener {
         }
     }
 
-    private static void resetOverview() {
+    private static void refreshOverview() {
+        if (!isOverviewAvailable()) {
+            new UpdateOverview(MODE_LOAD_OVERVIEW).execute();
+            return;
+        }
         mOverviewLoading.setAlpha(0.0f);
         mOverview.setAlpha(1.0f);
-
-        OverviewModel model = null;
-
-        for (int i = 0; i < mList.size(); i++) {
-            model = mList.get(i);
-            long mobileSent = (model.getTotalMobile() / 2l) * 1048576;
-            long mobileReceived = mobileSent;
-            long wifiSent = (model.getTotalWifi() / 2l) * 1048576;
-            long wifiReceived = wifiSent;
-            String data = formatData(mobileSent, mobileReceived)[2];
-            String wifi = formatData(wifiSent, wifiReceived)[2];
-            switch (i) {
-                case 0:
-                    mMobileMon.setProgress((model.getTotalMobile() / 25) + 2);  // 500 MB is 20 in the progressBar, so divided by 25. Added 2 to fix margin issue
-                    mWifiMon.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileMon.setLabelText(data);
-                    mWifiMon.setLabelText(wifi);
-                    break;
-
-                case 1:
-                    mMobileTue.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiTue.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileTue.setLabelText(data);
-                    mWifiTue.setLabelText(wifi);
-                    break;
-
-                case 2:
-                    mMobileWed.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiWed.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileWed.setLabelText(data);
-                    mWifiWed.setLabelText(wifi);
-                    break;
-
-                case 3:
-                    mMobileThurs.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiThurs.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileThurs.setLabelText(data);
-                    mWifiThurs.setLabelText(wifi);
-                    break;
-
-                case 4:
-                    mMobileFri.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiFri.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileFri.setLabelText(data);
-                    mWifiFri.setLabelText(wifi);
-                    break;
-
-                case 5:
-                    mMobileSat.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiSat.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileSat.setLabelText(data);
-                    mWifiSat.setLabelText(wifi);
-                    break;
-
-                case 6:
-                    mMobileSun.setProgress((model.getTotalMobile() / 25) + 2);
-                    mWifiSun.setProgress((model.getTotalWifi() / 25) + 2);
-                    mMobileSun.setLabelText(data);
-                    mWifiSun.setLabelText(wifi);
-                    break;
-            }
+        ProgressView[] mobile = {mMobileMon, mMobileTue, mMobileWed, mMobileThurs,
+                mMobileFri, mMobileSat, mMobileSun};
+        ProgressView[] wifi = {mWifiMon, mWifiTue, mWifiWed, mWifiThurs,
+                mWifiFri, mWifiSat, mWifiSun};
+        long peak = 0;
+        for (OverviewModel model : mList) {
+            peak = Math.max(peak, Math.max(model.getTotalMobile(), model.getTotalWifi()));
         }
-    }
-
-    private static void refreshOverview() {
-        if (isOverviewAvailable()) {
-            mOverviewLoading.setAlpha(0.0f);
-            mOverview.setAlpha(1.0f);
-
-            OverviewModel model = null;
-
-            for (int i = 0; i < mList.size(); i++) {
-                model = mList.get(i);
-                long mobileSent = (model.getTotalMobile() / 2l) * 1048576;
-                long mobileReceived = mobileSent;
-                long wifiSent = (model.getTotalWifi() / 2l) * 1048576;
-                long wifiReceived = wifiSent;
-                String data = formatData(mobileSent, mobileReceived)[2];
-                String wifi = formatData(wifiSent, wifiReceived)[2];
-                switch (i) {
-                    case 0:
-                        mMobileMon.setProgress((model.getTotalMobile() / 25) + 2);  // 500 MB is 20 in the progressBar, so divided by 25. Added 2 to fix margin issue
-                        mWifiMon.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileMon.setLabelText(data);
-                        mWifiMon.setLabelText(wifi);
-                        break;
-
-                    case 1:
-                        mMobileTue.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiTue.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileTue.setLabelText(data);
-                        mWifiTue.setLabelText(wifi);
-                        break;
-
-                    case 2:
-                        mMobileWed.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiWed.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileWed.setLabelText(data);
-                        mWifiWed.setLabelText(wifi);
-                        break;
-
-                    case 3:
-                        mMobileThurs.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiThurs.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileThurs.setLabelText(data);
-                        mWifiThurs.setLabelText(wifi);
-                        break;
-
-                    case 4:
-                        mMobileFri.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiFri.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileFri.setLabelText(data);
-                        mWifiFri.setLabelText(wifi);
-                        break;
-
-                    case 5:
-                        mMobileSat.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiSat.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileSat.setLabelText(data);
-                        mWifiSat.setLabelText(wifi);
-                        break;
-
-                    case 6:
-                        mMobileSun.setProgress((model.getTotalMobile() / 25) + 2);
-                        mWifiSun.setProgress((model.getTotalWifi() / 25) + 2);
-                        mMobileSun.setLabelText(data);
-                        mWifiSun.setLabelText(wifi);
-                        break;
-                }
-            }
-        } else {
-            UpdateOverview updateOverview = new UpdateOverview(MODE_LOAD_OVERVIEW);
-            updateOverview.execute();
+        long step = OverviewScale.step(peak);
+        long ceiling = step * 5;
+        int[] ticks = {R.id.week_axis_0, R.id.week_axis_1, R.id.week_axis_2,
+                R.id.week_axis_3, R.id.week_axis_4, R.id.week_axis_5};
+        for (int i = 0; i < ticks.length; i++) {
+            TextView label = mOverview.findViewById(ticks[i]);
+            label.setText(OverviewScale.label(step * (5 - i)));
+        }
+        for (int i = 0; i < mobile.length; i++) {
+            long m = i < mList.size() ? mList.get(i).getTotalMobile() : 0;
+            long w = i < mList.size() ? mList.get(i).getTotalWifi() : 0;
+            mobile[i].setProgress(OverviewScale.percent(m, ceiling));
+            wifi[i].setProgress(OverviewScale.percent(w, ceiling));
+            mobile[i].setLabelText(formatData(0L, m)[2]);
+            wifi[i].setLabelText(formatData(0L, w)[2]);
         }
     }
 

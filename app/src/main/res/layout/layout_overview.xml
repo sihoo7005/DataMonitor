@@ -30,7 +30,7 @@
             android:id="@+id/view2"
             android:layout_width="1dp"
             android:layout_height="match_parent"
-            android:layout_marginStart="@dimen/margin_extra_large"
+            android:layout_marginStart="64dp"
             android:layout_marginBottom="@dimen/margin_mid_large"
             android:background="@color/graph_divider_primary"
             app:layout_constraintBottom_toBottomOf="parent"
@@ -117,7 +117,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="@dimen/margin_mid_large"
-            android:layout_marginStart="@dimen/margin_extra_large"
+            android:layout_marginStart="64dp"
             android:layout_marginTop="@dimen/margin_extra_small"
             android:layout_marginEnd="@dimen/margin_mid_large"
             android:orientation="horizontal"
@@ -201,6 +201,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_0"
                 android:text="@string/overview_2gb_plus"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -213,6 +214,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_1"
                 android:text="@string/overview_2gb"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -225,6 +227,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_2"
                 android:text="@string/overview_1_5gb"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -237,6 +240,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_3"
                 android:text="@string/overview_1gb"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -249,6 +253,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_4"
                 android:text="@string/overview_0_5gb"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -261,6 +266,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="end"
+                android:id="@+id/week_axis_5"
                 android:text="@string/overview_0gb"
                 android:textSize="@dimen/text_extra_small" />
 
@@ -272,7 +278,7 @@
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="@dimen/margin_extra_large"
+        android:layout_marginStart="64dp"
         android:layout_marginEnd="@dimen/margin_mid_large"
         android:layout_marginBottom="@dimen/margin_large"
         android:baselineAligned="false"
