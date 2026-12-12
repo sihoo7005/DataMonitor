@@ -9,4 +9,7 @@
 <string name="hourly_total">합계: %1$s · 시간대를 선택하면 상세 정보가 표시됩니다.</string>
 <string name="hourly_detail">%1$s – %2$s\n모바일: %3$s · Wi-Fi: %4$s\n다운로드: %5$s · 업로드: %6$s</string>
 <string name="hourly_future">아직 조회할 수 없음</string>
+<string name="hourly_select_date">시간별 사용량 날짜 선택</string>
+<string name="hourly_select_date_value">날짜: %1$s</string>
+<string name="hourly_title_date">시간별 사용량 · %1$s</string>
 </resources>

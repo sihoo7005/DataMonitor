@@ -417,6 +417,17 @@
 
                 </LinearLayout>
 
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/overview_date"
+                    style="@style/Widget.MaterialComponents.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/margin_mid_large"
+                    android:text="@string/hourly_select_date"
+                    android:contentDescription="@string/hourly_select_date"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toBottomOf="@id/textView2" />
+
                 <TextView
                     android:id="@+id/overview_load_error"
                     android:layout_width="wrap_content"
@@ -432,7 +443,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.5"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView2" />
+                    app:layout_constraintTop_toBottomOf="@id/overview_date" />
 
                 <include
                     android:id="@+id/overview"
@@ -445,7 +456,7 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintHorizontal_bias="0.5"
                     app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toBottomOf="@+id/textView2" />
+                    app:layout_constraintTop_toBottomOf="@id/overview_date" />
 
                 <include
                     android:id="@+id/overview_loading"
@@ -465,6 +476,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.drnoob.datamonitor.ui.fragments.HourlyUsageView
+            android:id="@+id/hourly_usage"
             android:layout_width="match_parent"
             android:layout_height="wrap_content" />
 

@@ -9,4 +9,7 @@
 <string name="hourly_total">Total: %1$s · Select an hour for details.</string>
 <string name="hourly_detail">%1$s – %2$s\nMobile: %3$s · Wi-Fi: %4$s\nDownload: %5$s · Upload: %6$s</string>
 <string name="hourly_future">Not yet available</string>
+<string name="hourly_select_date">Select date for hourly usage</string>
+<string name="hourly_select_date_value">Date: %1$s</string>
+<string name="hourly_title_date">Hourly usage · %1$s</string>
 </resources>

@@ -141,6 +141,7 @@ public class HomeFragment extends Fragment implements View.OnLongClickListener {
     private ConstraintLayout mPlanDetailsView;
     private TextView mPlanDetailsTitle, mPlanUsage, mPlanValidity, mDailyQuota;
 
+    private interface DateSelection { void select(Calendar date); }
     private SharedPreferences preferences;
 
     public HomeFragment() {
@@ -266,6 +267,48 @@ public class HomeFragment extends Fragment implements View.OnLongClickListener {
         mSunView.setOnLongClickListener(this::onLongClick);
 
         mRefreshOverview = view.findViewById(R.id.overview_refresh);
+        HourlyUsageView hourly = view.findViewById(R.id.hourly_usage);
+        MaterialButton dateButton = view.findViewById(R.id.overview_date);
+        Calendar selectedDate = Calendar.getInstance();
+        LinearLayout[] weekDays = {mMonView, mTueView, mWedView, mThursView, mFriView, mSatView, mSunView};
+        DateSelection selectDay = selected -> {
+            selectedDate.setTimeInMillis(selected.getTimeInMillis());
+            dateButton.setText(getString(R.string.hourly_select_date_value,
+                    java.text.DateFormat.getDateInstance().format(selectedDate.getTime())));
+            dateButton.setContentDescription(dateButton.getText());
+            Calendar monday = Calendar.getInstance();
+            monday.add(Calendar.DATE, -((monday.get(Calendar.DAY_OF_WEEK) + 5) % 7));
+            for (LinearLayout column : weekDays) {
+                boolean active = monday.get(Calendar.YEAR) == selectedDate.get(Calendar.YEAR)
+                        && monday.get(Calendar.DAY_OF_YEAR) == selectedDate.get(Calendar.DAY_OF_YEAR);
+                column.setSelected(active);
+                column.setBackgroundColor(active ? androidx.core.content.ContextCompat.getColor(
+                        requireContext(), R.color.graph_divider_secondary) : android.graphics.Color.TRANSPARENT);
+                monday.add(Calendar.DATE, 1);
+            }
+            hourly.setDate(selectedDate);
+        };
+        dateButton.setOnClickListener(v -> {
+            android.app.DatePickerDialog picker = new android.app.DatePickerDialog(requireContext(),
+                    (dialog, year, month, day) -> {
+                        Calendar chosen = Calendar.getInstance();
+                        chosen.set(year, month, day);
+                        selectDay.select(chosen);
+                    }, selectedDate.get(Calendar.YEAR), selectedDate.get(Calendar.MONTH),
+                    selectedDate.get(Calendar.DAY_OF_MONTH));
+            picker.getDatePicker().setMaxDate(System.currentTimeMillis());
+            picker.show();
+        });
+        for (int i = 0; i < weekDays.length; i++) {
+            final int index = i;
+            weekDays[i].setOnClickListener(v -> {
+                Calendar chosen = Calendar.getInstance();
+                chosen.add(Calendar.DATE, index - ((chosen.get(Calendar.DAY_OF_WEEK) + 5) % 7));
+                if (chosen.getTimeInMillis() <= System.currentTimeMillis()) selectDay.select(chosen);
+            });
+        }
+        selectDay.select(selectedDate);
+
 
         updateData();
         updateDataBalance();
@@ -297,6 +340,7 @@ public class HomeFragment extends Fragment implements View.OnLongClickListener {
 //                refreshOverview();
                 UpdateOverview updateOverview = new UpdateOverview(MODE_REFRESH_OVERVIEW);
                 updateOverview.execute();
+                hourly.refresh();
             }
         });
 
@@ -844,7 +888,7 @@ public class HomeFragment extends Fragment implements View.OnLongClickListener {
                 return false;
             }
         });
-        return false;
+        return true;
     }
 
     private String[] getDataUsage(View view) {
